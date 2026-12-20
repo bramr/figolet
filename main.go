@@ -25,6 +25,9 @@ func usage() {
 	fmt.Fprintf(os.Stderr, "  %s -demo-fonts\n", os.Args[0])
 }
 
+// MaxInputSize limits stdin reads to prevent memory exhaustion (1 MB).
+const MaxInputSize = 1 << 20
+
 func main() {
 	fontName := flag.String("font", "standard", "Font to use (default: standard)")
 	colorName := flag.String("color", "", "Text color")
@@ -52,8 +55,8 @@ func main() {
 		// Check if stdin has data (not a terminal)
 		stat, _ := os.Stdin.Stat()
 		if (stat.Mode() & os.ModeCharDevice) == 0 {
-			// Read from stdin
-			data, err := io.ReadAll(os.Stdin)
+			// Read from stdin (limited to prevent memory exhaustion)
+			data, err := io.ReadAll(io.LimitReader(os.Stdin, MaxInputSize))
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "Error reading stdin: %v\n", err)
 				os.Exit(1)
