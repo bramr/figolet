@@ -19,19 +19,32 @@ type Options struct {
 }
 
 // Render converts text to ASCII art using the specified font and color.
+// Handles multi-line input by rendering each line separately.
 func Render(text string, opts Options) (string, error) {
-	myFigure := figure.NewFigure(text, opts.Font, true)
-	output := myFigure.String()
+	lines := strings.Split(text, "\n")
+	var results []string
 
-	if opts.Color != "" {
-		colored, err := colors.Apply(output, opts.Color)
-		if err != nil {
-			return "", err
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
 		}
-		output = colored
+
+		myFigure := figure.NewFigure(line, opts.Font, true)
+		output := myFigure.String()
+
+		if opts.Color != "" {
+			colored, err := colors.Apply(output, opts.Color)
+			if err != nil {
+				return "", err
+			}
+			output = colored
+		}
+
+		results = append(results, output)
 	}
 
-	return output, nil
+	return strings.Join(results, "\n"), nil
 }
 
 // AvailableFonts returns a sorted list of all available font names.

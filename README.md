@@ -10,6 +10,7 @@ Render text as ASCII art using 149 different fonts with optional ANSI colors.
 - **8 colors** - red, green, yellow, blue, magenta, cyan, white, rainbow (lolcat-style)
 - **Font demo mode** - showcase all fonts in random colors
 - **Font listing** - see all available fonts
+- **Stdin support** - pipe text from other commands or files
 
 ## Installation
 
@@ -46,6 +47,11 @@ figolet -list-fonts
 
 # Demo all fonts with random colors
 figolet -demo-fonts
+
+# Pipe input from stdin
+echo hello | figolet
+printf "line1\nline2\n" | figolet -font slant
+cat input.txt | figolet -color rainbow
 ```
 
 ## Options
