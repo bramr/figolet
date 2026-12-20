@@ -1,0 +1,72 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        goos: [linux, darwin]
+        goarch: [amd64, arm64]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+          cache: true
+
+      - name: Build binary
+        env:
+          CGO_ENABLED: 0
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          go build -buildvcs=false \
+            -trimpath \
+            -ldflags="-s -w" \
+            -o figolet-${{ matrix.goos }}-${{ matrix.goarch }} .
+
+      - name: Generate SHA256 checksum
+        run: |
+          sha256sum figolet-${{ matrix.goos }}-${{ matrix.goarch }} > figolet-${{ matrix.goos }}-${{ matrix.goarch }}.sha256
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: figolet-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: |
+            figolet-${{ matrix.goos }}-${{ matrix.goarch }}
+            figolet-${{ matrix.goos }}-${{ matrix.goarch }}.sha256
+          retention-days: 1
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/figolet-*
+            artifacts/*.sha256
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

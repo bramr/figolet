@@ -24,6 +24,21 @@ Or build from source:
 go build -o figolet
 ```
 
+## Verifying Checksums
+
+Pre-built binaries are available on the [releases page](https://github.com/bramr/figolet/releases). Each binary comes with a `.sha256` checksum file.
+
+Download the binary and its checksum, then verify:
+
+```bash
+# Download binary and checksum
+curl -LO https://github.com/bramr/figolet/releases/download/v0.1.0/figolet-linux-amd64
+curl -LO https://github.com/bramr/figolet/releases/download/v0.1.0/figolet-linux-amd64.sha256
+
+# Verify
+sha256sum -c figolet-linux-amd64.sha256
+```
+
 ## Usage
 
 ```bash
